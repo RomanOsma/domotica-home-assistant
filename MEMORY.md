@@ -1,4 +1,4 @@
-# MEMORY.md — [NOMBRE DEL PROYECTO]
+# MEMORY.md — Domótica con Home Assistant
 
 Memoria del proyecto entre sesiones. Máxima ~50 líneas: resume o elimina lo que ya no aporte. Lee este archivo al iniciar y al terminar cada tarea; la memoria entre sesiones NO existe si no se escribe.
 
