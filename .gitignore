@@ -27,6 +27,7 @@ ha_config/
 
 # logs y sistema
 *.log
+*_out.txt
 .DS_Store
 Thumbs.db
 
