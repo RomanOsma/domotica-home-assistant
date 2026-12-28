@@ -1,0 +1,14 @@
+# Home Assistant en Docker (PC Windows) — T2 del plan 007
+# Arrancar: docker compose up -d
+# Parar:    docker compose down
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: homeassistant/home-assistant:stable
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Madrid
+    volumes:
+      - ./ha_config:/config
+    ports:
+      - "8123:8123"

@@ -1,0 +1,3 @@
+# Requisitos base para Home Assistant domótico v1
+# Dependencias específicas (homeassistant, integraciones, etc.) 
+# se completarán en fases posteriores (T2-T7)
