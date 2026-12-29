@@ -1,3 +1,4 @@
+> 📖 Consulta [BIBLIA.md](BIBLIA.md): el documento completo del proyecto, explicado paso a paso para principiantes.
 # 🏠 Domótica con Home Assistant — tu casa en un solo panel
 
 Home Assistant en **Docker** sobre tu PC Windows: un panel único desde el móvil, la tablet o el PC para ver y controlar las luces y los enchufes de casa (Google Home y Smart Life/Tuya), tanto con Internet como en modo local.

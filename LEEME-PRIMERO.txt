@@ -1,3 +1,4 @@
+MANUAL COMPLETO: lee BIBLIA.md (documento completo del proyecto, en espanol sencillo).
 ============================================================
  DOMOTICA CON HOME ASSISTANT — LEEME-PRIMERO
 ============================================================
