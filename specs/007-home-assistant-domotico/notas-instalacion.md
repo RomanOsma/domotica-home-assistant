@@ -199,30 +199,32 @@ En este proyecto hay dos scripts `.bat` en la raíz, para usar en Windows sin qu
 - `iniciar-todo.bat`: prepara el arranque manual de todo.
 - `parar-todo.bat`: prepara el paro manual de todo.
 
+Ambos se ejecutan con **doble clic** desde cualquier carpeta. Si el PC no está elevado, el script lo solicita automáticamente (auto-elevación a Administrador).
+
 ### Cuándo usarlos
 
-- **iniciar-todo.bat**: cuando quieras arrancar Docker Desktop (si no está abierto), levantar el contenedor de Home Assistant, conectar Tailscale (solo si hace falta) y comprobar que el panel responde en `http://localhost:8123`. Se usa con **doble clic** desde cualquier carpeta.
-- **parar-todo.bat**: cuando quieras detener el contenedor, cerrar Docker Desktop de forma amable y desconectar Tailscale (solo el túnel de este PC). También con **doble clic**.
+- **iniciar-todo.bat**: cuando quieras arrancar Docker Desktop (si no está abierto), levantar el contenedor de Home Assistant, conectar Tailscale (solo si hace falta) y comprobar que el panel responde en `http://localhost:8123`.
+- **parar-todo.bat**: cuando quieras detener el contenedor, cerrar Docker Desktop (forzado) y desconectar Tailscale (incluido el servicio y el daemon `tailscaled.exe`). También con **doble clic**.
 
 ### Qué hace cada uno
 
 **iniciar-todo.bat** (paso a paso):
 
-1. Comprueba si Docker Desktop está en ejecución. Si no, lo arranca usando la ruta `C:\Program Files\Docker\Docker\Docker Desktop.exe`. Si no arranca en unos 90 segundos, avisa y termina sin hacer más.
-2. Ejecuta `docker compose up -d` en la raíz del proyecto (solo el proyecto `homeassistant`, sin `--force-recreate` ni `-v`).
-3. Comprueba si Tailscale ya está conectado (`tailscale status --self`). Si no, ejecuta `tailscale up`. No reconfigura nada si ya funciona (no cambia claves ni parámetros).
-4. Comprueba si el Funnel está activo (`tailscale funnel status`). Si no, intenta `tailscale funnel --bg http://localhost:8123`. Si falla por permisos, el script avisa de que hay que ejecutar el archivo como Administrador; no auto-eleva.
-5. Comprueba que `http://localhost:8123` responde `200 OK` y muestra un resumen. También muestra la URL pública `https://pc.tail5d1127.ts.net` si el Funnel está activo.
+1. Se eleva a Administrador si hace falta.
+2. Comprueba si Docker Desktop está en ejecución. Si no, arrancalo usando la ruta `C:\Program Files\Docker\Docker\Docker Desktop.exe`. Espera hasta que `docker info` funcione (máximo 90 segundos). Si no arranca en ese tiempo, avisa y termina sin hacer más.
+3. Ejecuta `docker compose up -d` en la raíz del proyecto (solo el proyecto `homeassistant`, sin `--force-recreate` ni `-v`).
+4. Asegura el servicio de Tailscale (`net start Tailscale` si está detenido) y conecta Tailscale si es necesario (`tailscale up --unattended`).
+5. Activa el Funnel HTTPS en el puerto 443 si no está activo (`tailscale funnel --bg 8123`).
+6. Comprueba que `http://localhost:8123` responde `200 OK` y muestra un resumen. También muestra la URL pública `https://pc.tail5d1127.ts.net` si el Funnel está activo.
 
 **parar-todo.bat** (paso a paso):
 
-1. Desactiva el Funnel HTTPS en el puerto 443 (`tailscale funnel --https=443 off`). Si no estaba activo, muestra un aviso amable y continúa.
-2. Ejecuta `docker compose down` (sin `-v` para conservar los datos en `ha_config` y volúmenes).
-3. Cierra **solo** Docker Desktop si está abierto, con `taskkill /IM "Docker Desktop.exe"` (sin `/F`, cierre amable). No mata ningún otro proceso.
-4. Ejecuta `tailscale down` para desconectar el túnel de este PC (sin cortar Internet del PC).
-5. Cierra el proceso de la aplicación Tailscale (`Tailscale.exe`) si está abierto (cierre amable, sin forzar); `tailscale down` ya desconecta el túnel.
-6. Cierra el servicio `tailscaled.exe` si sigue abierto (cierre forzoso con `taskkill /F`, sin permisos de administrador no es posible para procesos de servicio).
-7. Muestra un resumen en español: los contenedores de Home Assistant están detenidos, no se han apagado luces ni enchufes, y para volver a usar el panel basta con ejecutar `iniciar-todo.bat`.
+1. Se eleva a Administrador si hace falta.
+2. Desactiva el Funnel HTTPS en el puerto 443 (`tailscale funnel --https=443 off`). Si no estaba activo, muestra un aviso amable y continúa.
+3. Ejecuta `docker compose down` (sin `-v` para conservar los datos en `ha_config` y volúmenes).
+4. Si Docker Desktop estaba abierto, lo cierra forzosamente: `taskkill /F /IM "Docker Desktop.exe"` y `taskkill /F /IM "com.docker.backend.exe"`.
+5. Ejecuta `tailscale down` para desconectar el túnel de este PC. Si la interfaz Tailscale (`Tailscale.exe`) sigue abierta, la cierra con `taskkill /F /IM "Tailscale.exe"`. Detiene el servicio Tailscale (`net stop Tailscale`) si estaba en ejecución.
+6. Mata el proceso `tailscaled.exe` (daemon) con `taskkill /F /IM "tailscaled.exe"` (se hace siempre, aunque el servicio ya esté parado).
 
 ### Rutas reales usadas
 
@@ -232,16 +234,15 @@ En este proyecto hay dos scripts `.bat` en la raíz, para usar en Windows sin qu
 ### Qué NO hacen
 
 - No se autocargan al encender el PC (Docker Desktop no autoarranca, por decisión del usuario).
-- No apagan dispositivos de Home Assistant (los luces y enchufes siguen igual).
+- No apagan dispositivos de Home Assistant (las luces y enchufes siguen igual).
 - No borran datos: `docker compose down` sin `-v` conserva la configuración en `ha_config` y los volúmenes.
-- No cortan el Internet del PC ni matan procesos ajenos.
-- Si el Funnel necesita permisos de Administrador, el script no lo auto-eleva; hay que ejecutar el `.bat` como Administrador.
+- No cortan Internet del PC ni matan procesos ajenos (salvo los procesos de Docker Desktop y los de Tailscale de este PC).
 
 ### Comprobación del panel
 
 - Local: `http://localhost:8123`
 - Pública (si Funnel activo): `https://pc.tail5d1127.ts.net`
-- Para comprobar que responde, abre cualquiera de esos dos URLs en un navegador; debe aparecer la pantalla de Home Assistant.
+- Abrir cualquiera de esos URLs en un navegador; debe aparecer la pantalla de Home Assistant.
 
 ### Corte de luz (criterio 11)
 

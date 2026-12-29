@@ -30,6 +30,7 @@ tasklist /FI "IMAGENAME eq Docker Desktop.exe" /NH | find /I "Docker Desktop.exe
 if errorlevel 1 goto :docker_ya_apagado
 echo Cerrando Docker Desktop...
 taskkill /F /IM "Docker Desktop.exe" >nul 2>&1
+taskkill /F /IM "com.docker.backend.exe" >nul 2>&1
 echo Docker Desktop cerrado.
 goto :tailscale_down
 
@@ -54,6 +55,9 @@ if not errorlevel 1 (
     net stop Tailscale >nul 2>&1
     echo Servicio Tailscale detenido.
 )
+
+:: El daemon puede seguir vivo con el servicio parado (p. ej. tras un reinicio): matarlo siempre
+taskkill /F /IM "tailscaled.exe" >nul 2>&1
 
 :: ---------- 5. Resumen ----------
 echo.
